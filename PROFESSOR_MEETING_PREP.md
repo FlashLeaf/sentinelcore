@@ -213,7 +213,7 @@ Thank you for taking the time to review SentinelCore today. I appreciate your fe
 As discussed, here are the project materials:
 
 **GitHub Repository:**
-https://github.com/[your-username]/sentinelcore
+https://github.com/FlashLeaf/sentinelcore
 
 **Documentation:**
 - README: [link]

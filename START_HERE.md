@@ -139,7 +139,7 @@ Dear Professor [Name],
 
 Thank you for reviewing SentinelCore today.
 
-GitHub: https://github.com/YOUR_USERNAME/sentinelcore
+GitHub: https://github.com/FlashLeaf/sentinelcore
 Documentation: [link to README]
 
 I'll incorporate your feedback and send a paper draft by [date].

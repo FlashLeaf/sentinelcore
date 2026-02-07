@@ -58,8 +58,8 @@ Novel contributions:
 2. TEE-Enforced User Rights
 3. Transparent Data-in-Use Audit"
 
-# Add remote (replace YOUR_USERNAME with your GitHub username)
-git remote add origin https://github.com/YOUR_USERNAME/sentinelcore.git
+# Add remote
+git remote add origin https://github.com/FlashLeaf/sentinelcore.git
 
 # Push to GitHub
 git branch -M main
@@ -168,4 +168,4 @@ After uploading to GitHub:
 5. ✅ Add to your portfolio
 
 **Your repository URL:**
-`https://github.com/YOUR_USERNAME/sentinelcore`
+`https://github.com/FlashLeaf/sentinelcore`

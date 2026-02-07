@@ -74,7 +74,7 @@ git add .
 git commit -m "Initial commit: SentinelCore v1.0 - Confidential AI Framework"
 
 # Create repo on GitHub.com first, then:
-git remote add origin https://github.com/YOUR_USERNAME/sentinelcore.git
+git remote add origin https://github.com/FlashLeaf/sentinelcore.git
 git branch -M main
 git push -u origin main
 ```

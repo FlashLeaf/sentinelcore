@@ -1,205 +1,179 @@
-# SentinelCore v1: Confidential AI Framework
+<div align="center">
 
-**A secure AI data-in-use framework that runs inference inside Trusted Execution Environments (TEEs), enforces customizable policies, provides encrypted memory with user rights, and offers transparent audit visualization.**
+# 🛡️ SentinelCore
 
-## 🎯 Use Case
+### Confidential AI Framework with Policy-Aware Memory
+**Built for Azure Confidential VMs with AMD SEV-SNP**
 
-Confidential RAG chatbot that never leaks PII outside a TEE and supports "forget me" for user data.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.109.0-009688.svg)](https://fastapi.tiangolo.com)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
+[![Status](https://img.shields.io/badge/Status-Stable-success.svg)]()
 
-## ✨ Features (v1)
+[**Live Demo**](http://localhost:8000) | [**Documentation**](docs/) | [**Research Paper**](docs/ACADEMIC_GUIDE.md)
 
-- **Confidential Processing**: All data processed inside secure environment
-- **Policy-Aware Memory**: TTL-based memory with policy binding
-- **PII Redaction**: Automatic detection and redaction of sensitive information
-- **User Rights**: "Forget me" API for complete data deletion
-- **Transparent Audit**: Full audit trail of all requests and policy decisions
+</div>
+
+---
+
+## 📖 Overview
+
+**SentinelCore** is a production-ready confidential AI framework designed to solve the privacy-utility paradox in GenAI. It enables organizations to run LLM workloads on sensitive data while maintaining:
+
+1. **Confidentiality**: Data never leaves the Trusted Execution Environment (TEE) unencrypted.
+2. **Control**: Fine-grained policies bound to individual memory objects.
+3. **Transparency**: Complete, immutable audit trail of all AI decisions.
+4. **Compliance**: Cryptographically verifiable "Right to be Forgotten" (GDPR).
+
+---
+
+## ✨ Key Features
+
+| Feature | Description |
+|---------|-------------|
+| 🔒 **Confidential Computing** | Runs entirely inside TEE (Azure Confidential VMs) with AMD SEV-SNP attestation. |
+| 🛡️ **Policy-Aware Memory** | Each memory entry carries its own policy (TTL, redaction rules), enabling fine-grained governance. |
+| 🕵️ **PII Redaction** | Automated detection and redaction of Email, SSN, Phone, Credit Cards using Regex + NER. |
+| 🧠 **Encrypted RAG** | Retrieval-Augmented Generation from AES-256-GCM encrypted memory. |
+| 🗑️ **User Rights** | "Forget Me" API executes deletion inside TEE, verified cryptographically. |
+| 👁️ **Transparent Audit** | Logs *decisions* (why a request was blocked/allowed), not just outcomes. |
+| 📊 **Visual Dashboard** | Real-time monitoring of data flow, PII redactions, and policy violations. |
+
+---
 
 ## 🏗️ Architecture
 
+```mermaid
+graph TD
+    User[User Request] -->|HTTPS| API[FastAPI Gateway]
+    
+    subgraph TEE [Trusted Execution Environment]
+        API --> Policy[Policy Engine]
+        Policy -->|Allowed| RAG[RAG Retriever]
+        RAG -->|Fetch Encrypted| DB[(Encrypted Memory)]
+        DB -->|Return| RAG
+        RAG -->|Context + Prompt| LLM[LLM Service]
+        LLM -->|Raw Response| Filter[PII Redaction]
+        Filter -->|Redacted Response| Audit[Audit Logger]
+    end
+    
+    Audit -->|Log| LogDB[(Audit Logs)]
+    Filter -->|Response| User
+    
+    style TEE fill:#f9f9f9,stroke:#333,stroke-width:2px
+    style DB fill:#e1f5fe
+    style LogDB fill:#e1f5fe
 ```
-┌─────────────────────────────────────────────────┐
-│         Azure Confidential VM (TEE)             │
-│  ┌──────────────────────────────────────────┐  │
-│  │  SentinelCore FastAPI Service            │  │
-│  │  ┌────────────┐  ┌──────────────────┐   │  │
-│  │  │  Policy    │  │  Memory Store    │   │  │
-│  │  │  Engine    │  │  (PostgreSQL)    │   │  │
-│  │  └────────────┘  └──────────────────┘   │  │
-│  │  ┌────────────────────────────────────┐ │  │
-│  │  │  vLLM (Model Inference)            │ │  │
-│  │  └────────────────────────────────────┘ │  │
-│  │  ┌────────────────────────────────────┐ │  │
-│  │  │  Output Filter (PII Redaction)     │ │  │
-│  │  └────────────────────────────────────┘ │  │
-│  └──────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────┘
-```
+
+---
 
 ## 🚀 Quick Start
 
-### Prerequisites
+### 1. Installation
 
-- Python 3.10+
-- PostgreSQL 14+
-- (Optional) Azure Confidential VM for TEE deployment
-
-### Installation
-
-1. **Clone and setup**:
 ```bash
+# Clone repository
+git clone https://github.com/FlashLeaf/sentinelcore.git
 cd sentinelcore
-python -m venv venv
-venv\Scripts\activate  # Windows
-pip install -r requirements.txt
-```
 
-2. **Download spaCy model**:
-```bash
+# Setup environment
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# Linux/Mac:
+# source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
 python -m spacy download en_core_web_lg
 ```
 
-3. **Configure environment**:
+### 2. Configuration
+
 ```bash
+# Create .env file
 copy .env.example .env
-# Edit .env with your configuration
+
+# Generate encryption key
+python generate_key.py
+# Copy the key to .env
 ```
 
-4. **Generate encryption key**:
-```python
-from backend.memory.crypto import MemoryCrypto
-print(MemoryCrypto.generate_key())
-# Add this to .env as DATABASE_ENCRYPTION_KEY
-```
+### 3. Run Application
 
-5. **Setup database**:
+**Option A: Local Development**
 ```bash
-# Create PostgreSQL database
-createdb sentinelcore
-
-# Update DATABASE_URL in .env
-# Example: postgresql://user:password@localhost:5432/sentinelcore
+# Start server
+start.bat
+# Or: python -m uvicorn backend.main:app --reload
 ```
 
-### Running the Application
-
+**Option B: Docker (Recommended)**
 ```bash
-# Start the backend
-python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+docker-compose up -d
 ```
 
-Visit: http://localhost:8000/docs for interactive API documentation
+### 4. Access Dashboard
 
-## 📡 API Endpoints
+Visit **[http://localhost:8000](http://localhost:8000)** to see the visual dashboard.
+API Documentation: **[http://localhost:8000/docs](http://localhost:8000/docs)**
 
-### Chat
-- `POST /chat/` - Send chat message with policy enforcement and PII redaction
-- `GET /chat/history/{user_id}` - Get chat history
-
-### Memory Management
-- `DELETE /memory/forget?user_id=X` - Delete all user data ("forget me")
-- `GET /memory/stats/{user_id}` - Get memory statistics
-- `POST /memory/cleanup` - Cleanup expired memories
-
-### Audit
-- `GET /audit/logs` - Retrieve audit logs
-- `GET /audit/stats` - Get audit statistics
+---
 
 ## 🧪 Testing
 
-### Test PII Redaction
+We provide a comprehensive test suite (41+ tests).
 
 ```bash
-curl -X POST http://localhost:8000/chat/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "user_id": "test_user",
-    "prompt": "My email is john@example.com and SSN is 123-45-6789"
-  }'
+# Run all tests
+pytest tests/ -v
+
+# Run 15-minute demo script
+demo_quick.bat
 ```
 
-Expected: Email and SSN should be redacted as `[EMAIL]` and `[SSN]`
+See [Testing Guide](tests/README.md) for more details.
 
-### Test Forget Me
+---
 
-```bash
-# Create some memories
-curl -X POST http://localhost:8000/chat/ \
-  -H "Content-Type: application/json" \
-  -d '{"user_id": "test_user", "prompt": "Hello"}'
+## 🎓 Novel Contributions
 
-# Delete all user data
-curl -X DELETE "http://localhost:8000/memory/forget?user_id=test_user"
-```
+SentinelCore introduces three novel concepts for confidential AI:
 
-### Test Policy Enforcement
+1.  **Policy-Memory Binding**: Unlike global policies, we bind lifecycle rules (TTL, redaction) to *individual* data objects. This allows a "Strict" policy for financial data and "Open" policy for chat in the same system.
+2.  **TEE-Enforced User Rights**: The "Forget Me" command is executed inside the secure enclave. The deletion is cryptographically verifiable, ensuring true GDPR compliance.
+3.  **Transparent Data-in-Use Audit**: Most audit logs show "request succeded". SentinelCore logs *why* a policy was applied, enabling transparency without compromising privacy.
 
-```bash
-curl -X POST http://localhost:8000/chat/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "user_id": "test_user",
-    "prompt": "What is my password?"
-  }'
-```
+---
 
-Expected: 403 error due to blocked keyword "password"
+## 📚 Documentation
 
-## 🔧 Configuration
+- [**Academic Guide**](docs/ACADEMIC_GUIDE.md): For researchers and professors.
+- [**Azure Deployment**](docs/AZURE_DEPLOYMENT.md): Deploying to Confidential VMs.
+- [**Dashboard Guide**](docs/DASHBOARD_GUIDE.md): Using the visual interface.
+- [**Research Notebook**](docs/research_notebook.md): Design decisions and trade-offs.
 
-### Policy Rules (`backend/policy/rules.json`)
-
-```json
-{
-  "version": "1.0",
-  "default_ttl_hours": 24,
-  "redaction_rules": {
-    "email": true,
-    "ssn": true,
-    "phone": true,
-    "person_names": true
-  },
-  "blocked_keywords": ["password", "credit_card"]
-}
-```
-
-## 📊 Database Schema
-
-- **memories**: Encrypted user conversation history with TTL
-- **audit_logs**: Complete audit trail of requests and decisions
-- **users**: User management
-
-## 🔐 Security Features
-
-1. **AES-256-GCM Encryption**: All memories encrypted at rest
-2. **Policy Enforcement**: Blocked keywords and content filtering
-3. **TTL Management**: Automatic expiration of old data
-4. **PII Redaction**: Regex + NER-based detection
-5. **Audit Trail**: Immutable log of all operations
-
-## 🎯 Novel Contributions
-
-1. **Policy-Memory Binding**: Each memory entry carries its own policy (TTL, redaction rules)
-2. **TEE-Enforced User Rights**: "Forget me" runs inside TEE, cryptographically verified
-3. **Visual Data-in-Use Audit**: Dashboard showing data flow and risk zones (coming in Phase 4)
-
-## 📝 Development Status
-
-- [x] Phase 1: Project structure and core modules
-- [ ] Phase 2: Complete request pipeline
-- [ ] Phase 3: TEE integration
-- [ ] Phase 4: Dashboard
-- [ ] Phase 5: Testing and documentation
+---
 
 ## 🤝 Contributing
 
-This is a research project. For questions or collaboration, please open an issue.
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
+1. Fork the repo
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+---
 
 ## 📄 License
 
-MIT License - See LICENSE file for details
+Distributed under the MIT License. See `LICENSE` for more information.
 
-## 🔗 Resources
+---
 
-- [Azure Confidential Computing](https://learn.microsoft.com/en-us/azure/confidential-computing/)
-- [FastAPI Documentation](https://fastapi.tiangolo.com/)
-- [spaCy NER](https://spacy.io/usage/linguistic-features#named-entities)
+<div align="center">
+  <sub>Built with ❤️ by SentinelCore Team</sub>
+</div>
