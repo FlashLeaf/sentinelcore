@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "default_ttl_hours": 24,
+  "redaction_rules": {
+    "email": true,
+    "ssn": true,
+    "phone": true,
+    "person_names": true,
+    "credit_card": true
+  },
+  "blocked_keywords": [
+    "password",
+    "credit_card",
+    "ssn",
+    "social security"
+  ],
+  "max_memory_entries_per_user": 100
+}
